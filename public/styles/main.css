@@ -533,3 +533,27 @@ a {
     flex-direction: column;
   }
 }
+
+
+/* ICONS */
+.card-icon {
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 25px;
+  background: rgba(212, 167, 44, 0.12);
+  color: var(--gold);
+  border-radius: 6px;
+}
+
+.card-icon svg {
+  width: 25px;
+  height: 25px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
