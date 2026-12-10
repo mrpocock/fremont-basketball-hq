@@ -1,0 +1,196 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Coach Portal | Fremont Basketball HQ</title>
+  <link rel="stylesheet" href="styles/main.css">
+  <style>
+    .coach-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+      margin-bottom: 32px;
+    }
+
+    .coach-welcome {
+      margin-bottom: 30px;
+    }
+
+    .coach-welcome h1 {
+      margin-bottom: 8px;
+    }
+
+    .coach-user {
+      color: #d4a72c;
+      font-weight: 600;
+    }
+
+    .coach-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 20px;
+    }
+
+    .coach-card {
+      background: #181818;
+      border: 1px solid #333;
+      border-radius: 12px;
+      padding: 24px;
+    }
+
+    .coach-card h2 {
+      color: #d4a72c;
+      margin-top: 0;
+    }
+
+    .coach-card p {
+      color: #ccc;
+      line-height: 1.6;
+    }
+
+    .coach-card a {
+      display: inline-block;
+      margin-top: 12px;
+      color: #d4a72c;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .coach-card a:hover {
+      text-decoration: underline;
+    }
+
+    .logout-button {
+      background: #d4a72c;
+      color: #111;
+      border: none;
+      border-radius: 6px;
+      padding: 11px 18px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .logout-button:hover {
+      background: #edc34e;
+    }
+
+    .portal-status {
+      color: #aaa;
+      margin-top: 24px;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+
+<body>
+  <main class="container">
+    <header class="coach-header">
+      <div>
+        <span class="section-label">FREMONT BASKETBALL HQ</span>
+        <h1>Coach Portal</h1>
+      </div>
+
+      <button class="logout-button" id="logout-button">
+        Log Out
+      </button>
+    </header>
+
+    <section class="coach-welcome">
+      <h2>Welcome, Coach</h2>
+      <p>
+        Signed in as
+        <span class="coach-user" id="coach-username">Loading...</span>
+        <span id="coach-role"></span>
+      </p>
+    </section>
+
+    <section class="coach-grid">
+      <article class="coach-card">
+        <h2>Plays</h2>
+        <p>
+          Create, organize, and manage offensive, defensive, and special
+          situation plays.
+        </p>
+        <a href="plays.html">View Plays →</a>
+      </article>
+
+      <article class="coach-card">
+        <h2>Playbooks</h2>
+        <p>
+          Build playbooks by organizing plays into offensive, defensive,
+          and special situation collections.
+        </p>
+        <a href="playbooks.html">View Playbooks →</a>
+      </article>
+
+      <article class="coach-card">
+        <h2>Drill Library</h2>
+        <p>
+          Create and organize basketball drills, instructions, and videos
+          for player development.
+        </p>
+        <a href="drills.html">View Drills →</a>
+      </article>
+    </section>
+
+    <p class="portal-status">
+      Fremont Basketball HQ · Coach Administration
+    </p>
+  </main>
+
+  <script>
+    async function verifyCoachSession() {
+      try {
+        const response = await fetch("/api/auth/me", {
+          credentials: "same-origin",
+          cache: "no-store"
+        });
+
+        if (!response.ok) {
+          window.location.replace("login.html");
+          return;
+        }
+
+        const data = await response.json();
+
+        if (!data.success || !data.coach) {
+          window.location.replace("login.html");
+          return;
+        }
+
+        document.getElementById("coach-username").textContent =
+          data.coach.username;
+
+        document.getElementById("coach-role").textContent =
+          "(" + data.coach.role + ")";
+      } catch (error) {
+        window.location.replace("login.html");
+      }
+    }
+
+    document.getElementById("logout-button").addEventListener(
+      "click",
+      async () => {
+        const button = document.getElementById("logout-button");
+        button.disabled = true;
+        button.textContent = "Logging Out...";
+
+        try {
+          await fetch("/api/auth/logout", {
+            method: "POST",
+            credentials: "same-origin"
+          });
+        } finally {
+          window.location.replace("login.html");
+        }
+      }
+    );
+
+    verifyCoachSession();
+  </script>
+</body>
+</html>
