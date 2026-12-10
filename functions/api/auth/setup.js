@@ -122,7 +122,9 @@ export async function onRequestPost({ request, env }) {
         }
       }
     );
-  } catch (error) {
+    } catch (error) {
+    console.error("Coach setup error:", error);
+
     return Response.json(
       {
         success: false,
@@ -131,4 +133,3 @@ export async function onRequestPost({ request, env }) {
       { status: 500 }
     );
   }
-}
