@@ -27,7 +27,7 @@ async function createPasswordHash(password) {
     {
       name: "PBKDF2",
       salt,
-      iterations: 310000,
+      iterations: 100000,,
       hash: "SHA-256"
     },
     key,
@@ -36,7 +36,7 @@ async function createPasswordHash(password) {
 
   return [
     "pbkdf2",
-    "310000",
+    "100000",
     bytesToBase64Url(salt),
     bytesToBase64Url(new Uint8Array(hash))
   ].join("$");
