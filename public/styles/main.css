@@ -557,3 +557,172 @@ a {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+
+
+/* =========================================
+   COACH PORTAL
+========================================= */
+
+.coach-page {
+  width: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 42px 30px 70px;
+}
+
+.coach-page .coach-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 25px;
+  padding-bottom: 28px;
+  margin-bottom: 35px;
+  border-bottom: 1px solid var(--border);
+}
+
+.coach-page .coach-header h1 {
+  margin: 8px 0 0;
+  font-size: clamp(32px, 5vw, 46px);
+  line-height: 1.1;
+  letter-spacing: -1.5px;
+}
+
+.coach-page .coach-welcome {
+  margin-bottom: 38px;
+  padding: 25px 28px;
+  background: linear-gradient(110deg, #202020, #171717);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--gold);
+  border-radius: 7px;
+}
+
+.coach-page .coach-welcome h2 {
+  margin: 0 0 8px;
+  font-size: 23px;
+}
+
+.coach-page .coach-welcome p {
+  margin: 0;
+  color: var(--gray);
+  font-size: 14px;
+}
+
+.coach-page .coach-user {
+  color: var(--gold);
+  font-weight: 700;
+}
+
+.coach-page .coach-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
+}
+
+.coach-page .coach-card {
+  display: flex;
+  flex-direction: column;
+  min-height: 245px;
+  padding: 27px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.coach-page .coach-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--gold);
+}
+
+.coach-page .coach-card h2 {
+  margin: 0 0 13px;
+  color: var(--gold);
+  font-size: 21px;
+}
+
+.coach-page .coach-card p {
+  flex-grow: 1;
+  margin: 0;
+  color: #bbbbbb;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.coach-page .coach-card a {
+  display: inline-block;
+  align-self: flex-start;
+  margin-top: 24px;
+  color: var(--gold);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+}
+
+.coach-page .coach-card a:hover {
+  color: var(--light-gold);
+  text-decoration: none;
+}
+
+.coach-page .logout-button {
+  padding: 11px 20px;
+  background: var(--gold);
+  color: var(--black);
+  border: 1px solid var(--gold);
+  border-radius: 5px;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  transition: background 0.2s ease;
+}
+
+.coach-page .logout-button:hover {
+  background: var(--light-gold);
+}
+
+.coach-page .logout-button:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.coach-page .portal-status {
+  margin-top: 38px;
+  padding-top: 20px;
+  color: var(--gray);
+  border-top: 1px solid var(--border);
+  font-size: 11px;
+  letter-spacing: 1px;
+}
+
+/* COACH PORTAL RESPONSIVE */
+
+@media (max-width: 850px) {
+  .coach-page .coach-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .coach-page {
+    padding: 28px 18px 50px;
+  }
+
+  .coach-page .coach-header {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .coach-page .coach-welcome {
+    padding: 22px;
+  }
+
+  .coach-page .coach-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .coach-page .coach-card {
+    min-height: 210px;
+    padding: 23px;
+  }
+}
