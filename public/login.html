@@ -1,0 +1,203 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Coach Login | Fremont Basketball HQ</title>
+  <link rel="stylesheet" href="styles/main.css">
+
+  <style>
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #111;
+      padding: 20px;
+    }
+
+    .login-container {
+      width: 100%;
+      max-width: 420px;
+      padding: 36px;
+      background: #1c1c1c;
+      border: 1px solid #383838;
+      border-radius: 14px;
+      color: white;
+      box-sizing: border-box;
+    }
+
+    .login-logo {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    .login-logo h1 {
+      color: #d4a72c;
+      font-size: 26px;
+      margin-bottom: 6px;
+    }
+
+    .login-logo p {
+      color: #aaa;
+      margin: 0;
+      font-size: 14px;
+    }
+
+    .login-container label {
+      display: block;
+      margin: 18px 0 7px;
+      font-weight: 600;
+    }
+
+    .login-container input {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 13px;
+      border: 1px solid #444;
+      border-radius: 7px;
+      background: #292929;
+      color: white;
+      font-size: 16px;
+    }
+
+    .login-container input:focus {
+      outline: 2px solid #d4a72c;
+      border-color: #d4a72c;
+    }
+
+    .login-container button {
+      width: 100%;
+      margin-top: 24px;
+      padding: 14px;
+      background: #d4a72c;
+      color: #111;
+      border: none;
+      border-radius: 7px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .login-container button:disabled {
+      opacity: 0.6;
+      cursor: wait;
+    }
+
+    #login-message {
+      min-height: 22px;
+      margin-top: 18px;
+      text-align: center;
+      color: #ff8585;
+      font-size: 14px;
+    }
+
+    .back-link {
+      display: block;
+      margin-top: 22px;
+      text-align: center;
+      color: #d4a72c;
+      text-decoration: none;
+      font-size: 14px;
+    }
+  </style>
+</head>
+
+<body>
+  <main class="login-container">
+
+    <div class="login-logo">
+      <h1>FREMONT BASKETBALL HQ</h1>
+      <p>COACH PORTAL</p>
+    </div>
+
+    <form id="login-form">
+      <label for="username">Username</label>
+      <input
+        type="text"
+        id="username"
+        autocomplete="username"
+        required
+      >
+
+      <label for="password">Password</label>
+      <input
+        type="password"
+        id="password"
+        autocomplete="current-password"
+        required
+      >
+
+      <button type="submit" id="login-button">
+        Sign In
+      </button>
+
+      <p id="login-message" role="status"></p>
+    </form>
+
+    <a href="index.html" class="back-link">
+      ← Back to Basketball HQ
+    </a>
+
+  </main>
+
+  <script>
+    const loginForm = document.getElementById("login-form");
+    const loginButton = document.getElementById("login-button");
+    const loginMessage = document.getElementById("login-message");
+
+    async function checkExistingSession() {
+      try {
+        const response = await fetch("/api/auth/me");
+
+        if (response.ok) {
+          window.location.href = "coach.html";
+        }
+      } catch (error) {
+        console.error("Session check failed.");
+      }
+    }
+
+    loginForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+
+      loginButton.disabled = true;
+      loginMessage.textContent = "Signing in...";
+
+      try {
+        const response = await fetch("/api/auth/login", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            username: document.getElementById("username").value,
+            password: document.getElementById("password").value
+          })
+        });
+
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+          loginMessage.textContent =
+            result.message || "Unable to sign in.";
+
+          loginButton.disabled = false;
+          return;
+        }
+
+        window.location.href = "coach.html";
+
+      } catch (error) {
+        loginMessage.textContent =
+          "Unable to connect. Please try again.";
+
+        loginButton.disabled = false;
+      }
+    });
+
+    checkExistingSession();
+  </script>
+</body>
+</html>
