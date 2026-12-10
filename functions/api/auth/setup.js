@@ -102,10 +102,7 @@ export async function onRequestPost({ request, env }) {
       );
     }
 
-    if (
-      password.length < 12 ||
-      password.length > 128
-    ) {
+    if (password.length < 12 || password.length > 128) {
       return Response.json(
         {
           success: false,
@@ -150,3 +147,4 @@ export async function onRequestPost({ request, env }) {
       { status: 500 }
     );
   }
+}
