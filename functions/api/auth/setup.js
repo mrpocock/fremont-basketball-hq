@@ -46,7 +46,10 @@ export async function onRequestPost({ request, env }) {
   try {
     if (!env.COACH_SETUP_SECRET) {
       return Response.json(
-        { success: false, message: "Account setup is not configured." },
+        {
+          success: false,
+          message: "Account setup is not configured."
+        },
         { status: 503 }
       );
     }
@@ -59,7 +62,10 @@ export async function onRequestPost({ request, env }) {
       suppliedSecret !== env.COACH_SETUP_SECRET
     ) {
       return Response.json(
-        { success: false, message: "Unauthorized." },
+        {
+          success: false,
+          message: "Unauthorized."
+        },
         { status: 401 }
       );
     }
@@ -70,7 +76,10 @@ export async function onRequestPost({ request, env }) {
 
     if (existing.total > 0) {
       return Response.json(
-        { success: false, message: "Initial setup has already been completed." },
+        {
+          success: false,
+          message: "Initial setup has already been completed."
+        },
         { status: 403 }
       );
     }
@@ -85,7 +94,10 @@ export async function onRequestPost({ request, env }) {
 
     if (!/^[a-z0-9._-]{3,30}$/.test(username)) {
       return Response.json(
-        { success: false, message: "Username must be 3–30 characters and use letters, numbers, dots, underscores, or hyphens." },
+        {
+          success: false,
+          message: "Username must be 3–30 characters and use letters, numbers, dots, underscores, or hyphens."
+        },
         { status: 400 }
       );
     }
@@ -95,7 +107,10 @@ export async function onRequestPost({ request, env }) {
       password.length > 128
     ) {
       return Response.json(
-        { success: false, message: "Password must be between 12 and 128 characters." },
+        {
+          success: false,
+          message: "Password must be between 12 and 128 characters."
+        },
         { status: 400 }
       );
     }
@@ -122,7 +137,8 @@ export async function onRequestPost({ request, env }) {
         }
       }
     );
-    } catch (error) {
+
+  } catch (error) {
     console.error("Coach setup error:", error);
 
     return Response.json(
@@ -133,3 +149,4 @@ export async function onRequestPost({ request, env }) {
       { status: 500 }
     );
   }
+}
