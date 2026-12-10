@@ -97,8 +97,9 @@
 
         const result = await response.json();
 
-        message.textContent = result.message ||
-          (result.success ? "Account created." : "Setup failed.");
+        message.textContent =
+          result.message +
+          (result.diagnostic ? " Details: " + result.diagnostic : "");
 
         if (result.success) {
           event.target.reset();
