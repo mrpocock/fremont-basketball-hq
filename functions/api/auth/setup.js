@@ -144,9 +144,9 @@ export async function onRequestPost({ request, env }) {
     return Response.json(
       {
         success: false,
-        message: "Unable to create the initial coach account."
+        message: "Setup failed.",
+        diagnostic: error.message
       },
       { status: 500 }
     );
   }
-}
