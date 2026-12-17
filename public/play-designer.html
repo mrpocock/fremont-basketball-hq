@@ -197,12 +197,20 @@ body { background: #101010; }
   user-select: none;
 }
 
-#court .court-object { cursor: move; }
-
-#court .selected-object {
-  filter: drop-shadow(0 0 4px #ffe18a);
+#court .court-object {
+  cursor: move;
 }
 
+#court .selected-object {
+  filter:
+    drop-shadow(0 0 3px #ffffff)
+    drop-shadow(0 0 7px #ffe18a);
+  opacity: 1;
+}
+
+#court .selected-object * {
+  pointer-events: auto;
+}
 .object-tools {
   display: flex;
   gap: 7px;
@@ -657,34 +665,43 @@ body { background: #101010; }
     $("statusMessage").textContent = message;
   }
 
-  function setMode(newMode) {
-    mode = newMode;
-    selected = null;
-    updateEditor();
+  
+function setMode(newMode) {
+  mode = newMode;
 
-    document.querySelectorAll("[data-action]").forEach(btn =>
-      btn.classList.toggle("active", btn.dataset.action === mode)
-    );
+  // Keep the current selection when switching tools.
+  // Clicking an empty area of the court will still deselect it.
+  updateEditor();
 
-    $("selectTool").classList.toggle("active", mode === "select");
-    $("eraserTool").classList.toggle("active", mode === "erase");
+  document.querySelectorAll("[data-action]").forEach(btn =>
+    btn.classList.toggle("active", btn.dataset.action === mode)
+  );
 
-    $("activeToolLabel").textContent =
-      "Tool: " + mode.charAt(0).toUpperCase() + mode.slice(1);
+  $("selectTool").classList.toggle("active", mode === "select");
+  $("eraserTool").classList.toggle("active", mode === "erase");
 
-    setStatus("Selected tool: " + mode);
-  }
+  $("activeToolLabel").textContent =
+    "Tool: " + mode.charAt(0).toUpperCase() + mode.slice(1);
 
-  function addObject(group, type, x, y) {
-    group.setAttribute("class", "court-object");
-    group.setAttribute("data-type", type);
-    group.setAttribute("data-x", x);
-    group.setAttribute("data-y", y);
-    group.setAttribute("transform", `translate(${x} ${y})`);
-    layer.appendChild(group);
-    selectObject(group);
-    return group;
-  }
+  setStatus("Selected tool: " + mode);
+}
+
+
+function addObject(group, type, x, y) {
+  group.setAttribute("class", "court-object");
+  group.setAttribute("data-type", type);
+  group.setAttribute("data-x", x);
+  group.setAttribute("data-y", y);
+  group.setAttribute("transform", `translate(${x} ${y})`);
+
+  // Make objects easier to identify when selected.
+  group.style.cursor = "pointer";
+
+  layer.appendChild(group);
+  selectObject(group);
+
+  return group;
+}
 
   function addPlayer(type, number, x, y) {
     const group = svgEl("g");
@@ -1025,38 +1042,45 @@ body { background: #101010; }
     updateEditor();
   }
 
-  function updateLineShape(shape) {
-    if (!selected) return;
-    saveHistory();
+  
+function updateLineShape(shape) {
+  if (!selected) return;
 
-    const path = selected.querySelector("path");
-    if (!path) return;
+  const path = selected.querySelector("path");
+  if (!path) return;
 
-    const d = path.getAttribute("d");
-    const coords = d.match(/-?\d+(?:\.\d+)?/g)?.map(Number);
-    if (!coords || coords.length < 4) return;
+  const length = path.getTotalLength();
+  if (!length) return;
 
-    const [x1, y1, x2, y2, ...rest] = coords;
-    const endX = rest.length >= 2 ? rest[rest.length - 2] : x2;
-    const endY = rest.length >= 2 ? rest[rest.length - 1] : y2;
+  const startPoint = path.getPointAtLength(0);
+  const endPoint = path.getPointAtLength(length);
 
-    const midX = (x1 + endX) / 2;
-    const midY = (y1 + endY) / 2;
+  const x1 = startPoint.x;
+  const y1 = startPoint.y;
+  const x2 = endPoint.x;
+  const y2 = endPoint.y;
 
-    if (shape === "straight") {
-      path.setAttribute("d", `M${x1} ${y1} L${endX} ${endY}`);
-    } else if (shape === "curved") {
-      path.setAttribute("d",
-        `M${x1} ${y1} Q${midX + 50} ${midY - 50} ${endX} ${endY}`
-      );
-    } else {
-      path.setAttribute("d",
-        `M${x1} ${y1} L${midX} ${midY} Q${midX + 45} ${midY - 45} ${endX} ${endY}`
-      );
-    }
+  const midX = (x1 + x2) / 2;
+  const midY = (y1 + y2) / 2;
 
-    selected.dataset.shape = shape;
+  let d;
+
+  if (shape === "straight") {
+    d = `M${x1} ${y1} L${x2} ${y2}`;
+  } else if (shape === "curved") {
+    d = `M${x1} ${y1} Q${midX + 50} ${midY - 50} ${x2} ${y2}`;
+  } else {
+    d = `M${x1} ${y1} L${midX} ${midY} Q${midX + 45} ${midY - 45} ${x2} ${y2}`;
   }
+
+  saveHistory();
+
+  path.setAttribute("d", d);
+  selected.dataset.shape = shape;
+
+  setStatus("Action shape updated.");
+}
+
 
   function updateLineStyle(style) {
     if (!selected) return;
@@ -1073,14 +1097,21 @@ body { background: #101010; }
     selected.dataset.style = style;
   }
 
-  function updateLineWidth(width) {
-    if (!selected) return;
-    const path = selected.querySelector("path");
-    if (!path) return;
 
-    path.setAttribute("stroke-width", width);
-    selected.dataset.width = width;
-  }
+function updateLineWidth(width) {
+  if (!selected) return;
+
+  const path = selected.querySelector("path");
+  if (!path) return;
+
+  saveHistory();
+
+  path.setAttribute("stroke-width", width);
+  selected.dataset.width = width;
+
+  setStatus("Line thickness updated.");
+}
+
 
   function updateArrow(value) {
     if (!selected) return;
@@ -1131,7 +1162,6 @@ body { background: #101010; }
 
     if (mode === "select") {
       if (object) {
-        saveHistory();
         selectObject(object);
         savedBeforeDrag = true;
 
@@ -1170,14 +1200,23 @@ body { background: #101010; }
   court.addEventListener("pointermove", event => {
     const p = point(event);
 
-    if (dragData) {
-      const x = dragData.x + p.x - dragData.startX;
-      const y = dragData.y + p.y - dragData.startY;
+    
+if (dragData) {
+  const dx = p.x - dragData.startX;
+  const dy = p.y - dragData.startY;
 
-      dragData.object.dataset.x = x;
-      dragData.object.dataset.y = y;
-      dragData.object.setAttribute("transform", `translate(${x} ${y})`);
-    }
+  if (Math.abs(dx) > 1 || Math.abs(dy) > 1) {
+    dragData.moved = true;
+  }
+
+  const x = dragData.x + dx;
+  const y = dragData.y + dy;
+
+  dragData.object.dataset.x = x;
+  dragData.object.dataset.y = y;
+  dragData.object.setAttribute("transform", `translate(${x} ${y})`);
+}
+
 
     if (drawing && start) {
       drawing.setAttribute("d",
@@ -1187,11 +1226,21 @@ body { background: #101010; }
   });
 
   function finishDrawing(event) {
-    if (dragData) {
-      dragData = null;
-      savedBeforeDrag = false;
-      return;
-    }
+   
+if (dragData) {
+  const wasMoved = dragData.moved;
+
+  dragData = null;
+  savedBeforeDrag = false;
+
+  if (wasMoved) {
+    saveHistory();
+    setStatus("Object moved. You can undo this change.");
+  }
+
+  return;
+}
+
 
     if (!drawing || !start) return;
 
@@ -1317,6 +1366,109 @@ body { background: #101010; }
 
   $("downloadBtn").addEventListener("click", downloadDiagram);
   $("downloadBtn2").addEventListener("click", downloadDiagram);
+
+  
+// Keyboard shortcuts
+document.addEventListener("keydown", event => {
+  const tag = event.target.tagName.toLowerCase();
+
+  // Don't intercept shortcuts while typing in fields.
+  if (["input", "textarea", "select"].includes(tag)) return;
+
+  // Undo: Ctrl/Cmd + Z
+  if ((event.ctrlKey || event.metaKey) &&
+      !event.shiftKey && event.key.toLowerCase() === "z") {
+    event.preventDefault();
+    undo();
+    return;
+  }
+
+  // Redo: Ctrl/Cmd + Shift + Z
+  if ((event.ctrlKey || event.metaKey) &&
+      event.shiftKey && event.key.toLowerCase() === "z") {
+    event.preventDefault();
+    redo();
+    return;
+  }
+
+  // Duplicate selected object: Ctrl/Cmd + D
+if ((event.ctrlKey || event.metaKey) &&
+    event.key.toLowerCase() === "d") {
+  event.preventDefault();
+
+  if (selected) {
+    saveHistory();
+
+    const clone = selected.cloneNode(true);
+    const offset = 20;
+
+    const existingTransform = clone.getAttribute("transform") || "";
+
+    clone.setAttribute(
+      "transform",
+      `${existingTransform} translate(${offset} ${offset})`.trim()
+    );
+
+    layer.appendChild(clone);
+    addObject(clone);
+
+    setMode("select");
+    setStatus("Object duplicated.");
+  }
+
+  return;
+}
+
+  
+  // Delete selected object
+  if (event.key === "Delete" || event.key === "Backspace") {
+    if (selected) {
+      event.preventDefault();
+      deleteSelected();
+    }
+    return;
+  }
+
+  // Move selected object with arrow keys
+if (selected &&
+    ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(event.key)) {
+  event.preventDefault();
+
+  const amount = event.shiftKey ? 10 : 2;
+  let x = 0;
+  let y = 0;
+
+  if (event.key === "ArrowUp") y = -amount;
+  if (event.key === "ArrowDown") y = amount;
+  if (event.key === "ArrowLeft") x = -amount;
+  if (event.key === "ArrowRight") x = amount;
+
+  saveHistory();
+
+  const currentTransform = selected.getAttribute("transform") || "";
+  selected.setAttribute(
+    "transform",
+    `${currentTransform} translate(${x} ${y})`.trim()
+  );
+
+  setStatus("Object moved.");
+  return;
+}
+
+  // Escape: return to selection tool
+  if (event.key === "Escape") {
+    if (drawing) {
+      drawing.remove();
+      drawing = null;
+      start = null;
+    }
+
+    dragData = null;
+    setMode("select");
+    setStatus("Selection tool active.");
+  }
+});
+
 
   saveHistory();
   setMode("select");
