@@ -1,0 +1,572 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Play Designer | Fremont Basketball HQ</title>
+  <link rel="stylesheet" href="styles/main.css">
+
+  <style>
+    .designer-page {
+      max-width: 1200px;
+      margin: 40px auto;
+      padding: 20px;
+    }
+
+    .designer-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+      margin-bottom: 25px;
+    }
+
+    .designer-header h1 {
+      margin: 0;
+    }
+
+    .designer-header p {
+      color: #aaa;
+      margin-top: 8px;
+    }
+
+    .designer-layout {
+      display: grid;
+      grid-template-columns: 1fr 220px;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .court-panel,
+    .tools-panel {
+      background: #171717;
+      border: 1px solid #333;
+      border-radius: 12px;
+      padding: 16px;
+    }
+
+    .court-wrap {
+      width: 100%;
+      overflow: hidden;
+      background: #c58b50;
+      border-radius: 8px;
+      touch-action: none;
+    }
+
+    #court {
+      display: block;
+      width: 100%;
+      height: auto;
+      cursor: crosshair;
+      touch-action: none;
+    }
+
+    .tool-group {
+      margin-bottom: 22px;
+    }
+
+    .tool-group h3 {
+      color: #d4a72c;
+      font-size: 14px;
+      margin-bottom: 10px;
+    }
+
+    .tool-button {
+      display: block;
+      width: 100%;
+      padding: 11px;
+      margin-bottom: 8px;
+      border: 1px solid #444;
+      border-radius: 7px;
+      background: #242424;
+      color: white;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .tool-button.active {
+      border-color: #d4a72c;
+      background: #3a301a;
+    }
+
+    .tool-button:hover {
+      border-color: #d4a72c;
+    }
+
+    .action-button {
+      padding: 11px 16px;
+      border: 0;
+      border-radius: 7px;
+      background: #d4a72c;
+      color: #111;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .secondary-button {
+      padding: 11px 16px;
+      border: 1px solid #555;
+      border-radius: 7px;
+      background: #242424;
+      color: white;
+      cursor: pointer;
+    }
+
+    .designer-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 16px;
+    }
+
+    #playTitle {
+      width: 100%;
+      padding: 11px;
+      background: #242424;
+      color: white;
+      border: 1px solid #444;
+      border-radius: 7px;
+      margin-bottom: 20px;
+    }
+
+    .tool-help {
+      color: #aaa;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    @media (max-width: 750px) {
+      .designer-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .tools-panel {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+      }
+
+      .tool-group {
+        margin-bottom: 10px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="designer-page">
+    <div class="designer-header">
+      <div>
+        <span class="section-label">COACH TOOLS</span>
+        <h1>Play Designer</h1>
+        <p>Build and diagram your basketball plays.</p>
+      </div>
+      <a href="coach.html" class="secondary-button">Back to Coach Portal</a>
+    </div>
+
+    <div class="designer-layout">
+      <section class="court-panel">
+        <input
+          id="playTitle"
+          type="text"
+          placeholder="Enter play name..."
+          aria-label="Play name"
+        >
+
+        <div class="court-wrap">
+          <svg id="court" viewBox="0 0 700 650"
+               xmlns="http://www.w3.org/2000/svg">
+
+            <defs>
+              <marker id="arrowHead" markerWidth="8" markerHeight="8"
+                      refX="6" refY="3" orient="auto">
+                <path d="M0,0 L0,6 L7,3 z" fill="#ffffff"/>
+              </marker>
+            </defs>
+
+            <!-- Court -->
+            <rect x="2" y="2" width="696" height="646"
+                  fill="#c58b50" stroke="#ffffff" stroke-width="4"/>
+
+            <!-- Boundary and court lines -->
+            <rect x="30" y="25" width="640" height="600"
+                  fill="none" stroke="#ffffff" stroke-width="3"/>
+
+            <!-- Three point arc -->
+            <path d="M 110 25 L 110 175
+                     A 240 240 0 0 0 590 175
+                     L 590 25"
+                  fill="none" stroke="#ffffff" stroke-width="3"/>
+
+            <!-- Key -->
+            <rect x="245" y="25" width="210" height="230"
+                  fill="none" stroke="#ffffff" stroke-width="3"/>
+
+            <!-- Free throw circle -->
+            <circle cx="350" cy="255" r="70"
+                    fill="none" stroke="#ffffff" stroke-width="3"/>
+
+            <!-- Basket -->
+            <circle cx="350" cy="55" r="15"
+                    fill="none" stroke="#ffffff" stroke-width="4"/>
+
+            <rect x="320" y="32" width="60" height="5"
+                  fill="#ffffff"/>
+
+            <!-- Court center markings -->
+            <path d="M30 325 H670" stroke="#ffffff"
+                  stroke-width="2" stroke-dasharray="8 8"/>
+
+            <g id="drawingLayer"></g>
+            <g id="playerLayer"></g>
+            <g id="ballLayer"></g>
+          </svg>
+        </div>
+
+        <div class="designer-actions">
+          <button class="action-button" id="clearButton">
+            Clear Court
+          </button>
+          <button class="secondary-button" id="undoButton">
+            Undo
+          </button>
+          <button class="secondary-button" id="exportButton">
+            Download Diagram
+          </button>
+        </div>
+      </section>
+
+      <aside class="tools-panel">
+        <div class="tool-group">
+          <h3>SELECT TOOL</h3>
+          <button class="tool-button active" data-tool="select">
+            ↖ Select / Move
+          </button>
+          <button class="tool-button" data-tool="move">
+            → Player Movement
+          </button>
+          <button class="tool-button" data-tool="pass">
+            ⇢ Pass Arrow
+          </button>
+          <button class="tool-button" data-tool="erase">
+            ✕ Eraser
+          </button>
+        </div>
+
+        <div class="tool-group">
+          <h3>ADD PLAYERS</h3>
+          <button class="tool-button" data-add="offense">
+            + Offensive Player
+          </button>
+          <button class="tool-button" data-add="defense">
+            + Defensive Player
+          </button>
+          <button class="tool-button" data-add="ball">
+            + Basketball
+          </button>
+        </div>
+
+        <div class="tool-group">
+          <h3>INSTRUCTIONS</h3>
+          <p class="tool-help">
+            Select or move: Drag a player or ball.<br><br>
+            Movement / pass: Select a tool, then drag from one point to another.<br><br>
+            Eraser: Select the eraser and click an item.<br><br>
+            Add players and the ball using the buttons above.
+          </p>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script>
+    const court = document.getElementById("court");
+    const playerLayer = document.getElementById("playerLayer");
+    const ballLayer = document.getElementById("ballLayer");
+    const drawingLayer = document.getElementById("drawingLayer");
+
+    let activeTool = "select";
+    let selectedElement = null;
+    let drawingStart = null;
+    let previewLine = null;
+    let undoStack = [];
+
+    let nextOffense = 1;
+    let nextDefense = 1;
+
+    function saveUndo() {
+      undoStack.push({
+        players: playerLayer.innerHTML,
+        ball: ballLayer.innerHTML,
+        drawings: drawingLayer.innerHTML,
+        offense: nextOffense,
+        defense: nextDefense
+      });
+
+      if (undoStack.length > 30) undoStack.shift();
+    }
+
+    function restoreUndo() {
+      const previous = undoStack.pop();
+      if (!previous) return;
+
+      playerLayer.innerHTML = previous.players;
+      ballLayer.innerHTML = previous.ball;
+      drawingLayer.innerHTML = previous.drawings;
+      nextOffense = previous.offense;
+      nextDefense = previous.defense;
+      selectedElement = null;
+    }
+
+    function coordinates(event) {
+      const point = court.createSVGPoint();
+      point.x = event.clientX;
+      point.y = event.clientY;
+
+      return point.matrixTransform(
+        court.getScreenCTM().inverse()
+      );
+    }
+
+    function addPlayer(type) {
+      saveUndo();
+
+      const isOffense = type === "offense";
+      const number = isOffense ? nextOffense++ : nextDefense++;
+
+      const x = isOffense
+        ? 250 + (number - 1) * 45
+        : 250 + (number - 1) * 45;
+
+      const y = isOffense ? 420 : 300;
+
+      const group = document.createElementNS(
+        "http://www.w3.org/2000/svg", "g"
+      );
+
+      group.setAttribute("class", "court-item");
+      group.setAttribute("data-kind", type);
+      group.setAttribute("transform", `translate(${x} ${y})`);
+
+      const circle = document.createElementNS(
+        "http://www.w3.org/2000/svg", "circle"
+      );
+
+      circle.setAttribute("r", "17");
+      circle.setAttribute("fill", isOffense ? "#111111" : "#eeeeee");
+      circle.setAttribute("stroke", isOffense ? "#d4a72c" : "#333333");
+      circle.setAttribute("stroke-width", "3");
+
+      const text = document.createElementNS(
+        "http://www.w3.org/2000/svg", "text"
+      );
+
+      text.setAttribute("text-anchor", "middle");
+      text.setAttribute("dominant-baseline", "central");
+      text.setAttribute("font-size", "15");
+      text.setAttribute("font-weight", "bold");
+      text.setAttribute("fill", isOffense ? "#ffffff" : "#111111");
+      text.textContent = number;
+
+      group.append(circle, text);
+      playerLayer.appendChild(group);
+    }
+
+    function addBall() {
+      saveUndo();
+
+      const ball = document.createElementNS(
+        "http://www.w3.org/2000/svg", "g"
+      );
+
+      ball.setAttribute("class", "court-item");
+      ball.setAttribute("data-kind", "ball");
+      ball.setAttribute("transform", "translate(350 400)");
+
+      const circle = document.createElementNS(
+        "http://www.w3.org/2000/svg", "circle"
+      );
+
+      circle.setAttribute("r", "11");
+      circle.setAttribute("fill", "#e87520");
+      circle.setAttribute("stroke", "#ffffff");
+      circle.setAttribute("stroke-width", "2");
+
+      const lines = document.createElementNS(
+        "http://www.w3.org/2000/svg", "path"
+      );
+
+      lines.setAttribute("d", "M-10 0 H10 M0 -10 V10");
+      lines.setAttribute("stroke", "#54270d");
+      lines.setAttribute("stroke-width", "1.5");
+
+      ball.append(circle, lines);
+      ballLayer.appendChild(ball);
+    }
+
+    function setTool(tool) {
+      activeTool = tool;
+
+      document.querySelectorAll("[data-tool]").forEach(button => {
+        button.classList.toggle(
+          "active",
+          button.dataset.tool === tool
+        );
+      });
+    }
+
+    document.querySelectorAll("[data-tool]").forEach(button => {
+      button.addEventListener("click", () => {
+        setTool(button.dataset.tool);
+      });
+    });
+
+    document.querySelectorAll("[data-add]").forEach(button => {
+      button.addEventListener("click", () => {
+        addPlayer(button.dataset.add);
+      });
+    });
+
+    document.querySelector('[data-add="ball"]')
+      .addEventListener("click", addBall);
+
+    court.addEventListener("pointerdown", event => {
+      const point = coordinates(event);
+      const target = event.target.closest(".court-item");
+
+      if (activeTool === "erase" && target) {
+        saveUndo();
+        target.remove();
+        return;
+      }
+
+      if (activeTool === "select" && target) {
+        saveUndo();
+        selectedElement = target;
+        const transform = target.transform.baseVal.consolidate();
+        const matrix = transform ? transform.matrix : null;
+
+        selectedElement.startX = matrix ? matrix.e : point.x;
+        selectedElement.startY = matrix ? matrix.f : point.y;
+        selectedElement.pointerX = point.x;
+        selectedElement.pointerY = point.y;
+
+        court.setPointerCapture(event.pointerId);
+        return;
+      }
+
+      if (activeTool === "move" || activeTool === "pass") {
+        drawingStart = point;
+
+        previewLine = document.createElementNS(
+          "http://www.w3.org/2000/svg", "line"
+        );
+
+        previewLine.setAttribute("x1", point.x);
+        previewLine.setAttribute("y1", point.y);
+        previewLine.setAttribute("x2", point.x);
+        previewLine.setAttribute("y2", point.y);
+        previewLine.setAttribute("stroke", "#ffffff");
+        previewLine.setAttribute("stroke-width", "4");
+        previewLine.setAttribute("stroke-dasharray", "7 5");
+        previewLine.setAttribute("marker-end", "url(#arrowHead)");
+
+        drawingLayer.appendChild(previewLine);
+        court.setPointerCapture(event.pointerId);
+      }
+    });
+
+    court.addEventListener("pointermove", event => {
+      const point = coordinates(event);
+
+      if (selectedElement) {
+        const x = selectedElement.startX +
+          point.x - selectedElement.pointerX;
+
+        const y = selectedElement.startY +
+          point.y - selectedElement.pointerY;
+
+        selectedElement.setAttribute(
+          "transform", `translate(${x} ${y})`
+        );
+      }
+
+      if (previewLine) {
+        previewLine.setAttribute("x2", point.x);
+        previewLine.setAttribute("y2", point.y);
+      }
+    });
+
+    court.addEventListener("pointerup", event => {
+      if (selectedElement) {
+        selectedElement = null;
+      }
+
+      if (previewLine) {
+        const point = coordinates(event);
+
+        previewLine.setAttribute("x2", point.x);
+        previewLine.setAttribute("y2", point.y);
+        previewLine.setAttribute(
+          "stroke-dasharray", activeTool === "pass" ? "7 5" : "none"
+        );
+
+        previewLine = null;
+        drawingStart = null;
+      }
+    });
+
+    document.getElementById("undoButton").addEventListener(
+      "click", restoreUndo
+    );
+
+    document.getElementById("clearButton").addEventListener(
+      "click", () => {
+        if (!confirm("Clear everything from the court?")) return;
+
+        saveUndo();
+        playerLayer.innerHTML = "";
+        ballLayer.innerHTML = "";
+        drawingLayer.innerHTML = "";
+        nextOffense = 1;
+        nextDefense = 1;
+      }
+    );
+
+    document.getElementById("exportButton").addEventListener(
+      "click", () => {
+        const copy = court.cloneNode(true);
+
+        copy.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+
+        const svg = new Blob(
+          [new XMLSerializer().serializeToString(copy)],
+          { type: "image/svg+xml;charset=utf-8" }
+        );
+
+        const url = URL.createObjectURL(svg);
+        const link = document.createElement("a");
+
+        const title = document.getElementById("playTitle").value
+          .trim() || "basketball-play";
+
+        link.href = url;
+        link.download = title.replace(/[^a-z0-9-_]/gi, "-") + ".svg";
+        link.click();
+
+        URL.revokeObjectURL(url);
+      }
+    );
+
+    addPlayer("offense");
+    addPlayer("offense");
+    addPlayer("offense");
+    addPlayer("offense");
+    addPlayer("offense");
+
+    addBall();
+  </script>
+</body>
+</html>
