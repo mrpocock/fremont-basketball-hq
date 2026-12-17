@@ -1391,31 +1391,36 @@ document.addEventListener("keydown", event => {
     return;
   }
 
- // Duplicate selected object: Ctrl/Cmd + D
+// Duplicate selected object: Ctrl/Cmd + D
 if ((event.ctrlKey || event.metaKey) &&
     event.key.toLowerCase() === "d") {
   event.preventDefault();
 
-  if (selected) {
-    saveHistory();
+  if (!selected) return;
 
-    const clone = selected.cloneNode(true);
+  saveHistory();
 
-    const currentX = Number(selected.dataset.x) || 0;
-    const currentY = Number(selected.dataset.y) || 0;
+  const clone = selected.cloneNode(true);
 
-    const newX = currentX + 20;
-    const newY = currentY + 20;
+  const newX = (Number(selected.dataset.x) || 0) + 20;
+  const newY = (Number(selected.dataset.y) || 0) + 20;
 
-    clone.removeAttribute("data-selected");
-    clone.classList.remove("selected-object");
+  // Remove selection styling from the copied object.
+  clone.classList.remove("selected-object");
 
-    addObject(clone, selected.dataset.type, newX, newY);
+  // Rebuild its position using the same coordinates as dragging.
+  clone.setAttribute("transform", `translate(${newX} ${newY})`);
+  clone.dataset.x = newX;
+  clone.dataset.y = newY;
 
-    setMode("select");
-    setStatus("Object duplicated.");
-  }
+  // Add the duplicate directly to the court.
+  layer.appendChild(clone);
 
+  // Select the new duplicate.
+  selectObject(clone);
+
+  setMode("select");
+  setStatus("Object duplicated.");
   return;
 }
 
