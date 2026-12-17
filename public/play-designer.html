@@ -1391,7 +1391,7 @@ document.addEventListener("keydown", event => {
     return;
   }
 
-  // Duplicate selected object: Ctrl/Cmd + D
+ // Duplicate selected object: Ctrl/Cmd + D
 if ((event.ctrlKey || event.metaKey) &&
     event.key.toLowerCase() === "d") {
   event.preventDefault();
@@ -1400,17 +1400,17 @@ if ((event.ctrlKey || event.metaKey) &&
     saveHistory();
 
     const clone = selected.cloneNode(true);
-    const offset = 20;
 
-    const existingTransform = clone.getAttribute("transform") || "";
+    const currentX = Number(selected.dataset.x) || 0;
+    const currentY = Number(selected.dataset.y) || 0;
 
-    clone.setAttribute(
-      "transform",
-      `${existingTransform} translate(${offset} ${offset})`.trim()
-    );
+    const newX = currentX + 20;
+    const newY = currentY + 20;
 
-    layer.appendChild(clone);
-    addObject(clone);
+    clone.removeAttribute("data-selected");
+    clone.classList.remove("selected-object");
+
+    addObject(clone, selected.dataset.type, newX, newY);
 
     setMode("select");
     setStatus("Object duplicated.");
