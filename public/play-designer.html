@@ -431,17 +431,30 @@ body { background: #101010; }
                    L610 22"
             fill="none" stroke="#fff" stroke-width="3"/>
 
-          <!-- High School Paint / Key -->
-          <rect x="245" y="22" width="210" height="190"
-            fill="none" stroke="#ffffff" stroke-width="3"/>
+                    
+          <!-- Paint / Key -->
+          <rect x="270" y="22" width="160" height="265"
+            fill="none"
+            stroke="#ffffff"
+            stroke-width="3"/>
           
-          <!-- Free Throw Circle -->
-          <circle cx="350" cy="212" r="70"
-            fill="none" stroke="#ffffff" stroke-width="3"/>
+          <!-- Free Throw Circle: lower half only -->
+          <path d="M270 287
+                   A80 80 0 0 1 430 287"
+            fill="none"
+            stroke="#ffffff"
+            stroke-width="3"/>
           
-          <!-- Free Throw Circle: Lane Side -->
-          <path d="M280 212 A70 70 0 0 0 420 212"
-            fill="none" stroke="#ffffff" stroke-width="3"/>
+          <!-- Lane Marks -->
+          <path d="M270 130 H260
+                   M430 130 H440
+                   M270 185 H260
+                   M430 185 H440
+                   M270 235 H260
+                   M430 235 H440"
+            fill="none"
+            stroke="#ffffff"
+            stroke-width="3"/>
 
           <!-- Half Court Line and Center Circle -->
           <path d="M22 678 H678"
